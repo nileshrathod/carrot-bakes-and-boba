@@ -1,23 +1,25 @@
 import { ExternalLink, Info } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { MENU_ITEMS } from '../data/menuData';
-import { ASSET_MANIFEST, SITE_CONFIG } from '../data/siteConfig';
+import { ASSET_MANIFEST } from '../data/siteConfig';
 import { usePlaceData } from '../context/PlaceContext';
+import { useContent } from '../context/ContentContext';
+import { isSafeHttpUrl } from '../services/cmsStorage';
 import { ProductCard } from '../components/ProductCard';
 import { SafeImage } from '../components/SafeImage';
 import { GalleryGrid } from '../components/GalleryGrid';
 import { FacebookIcon, GoogleMapsIcon, InstagramIcon } from '../components/BrandIcons';
 
 export function DrinksPage() {
+  const { place } = usePlaceData();
+  const { cms } = useContent();
+
   usePageMeta({
-    title: 'Bubble Tea & Drinks — Carrot Bakes & Boba | Regina, SK',
-    description:
-      'Browse bubble tea, brown sugar milk tea, roasted oolong, Thai milk tea, fresh strawberry jasmine tea, matcha lattes, and Vietnamese coffee at Carrot Bakes & Boba.',
+    title: `Bubble Tea & Drinks — ${cms.settings.brandName} | Regina, SK`,
+    description: `Browse bubble tea, brown sugar milk tea, roasted oolong, Thai milk tea, fresh strawberry jasmine tea, matcha lattes, and Vietnamese coffee at ${cms.settings.brandName}.`,
   });
 
-  const { place } = usePlaceData();
-  const milkTeas = MENU_ITEMS.filter((i) => i.category === 'milk-tea');
-  const fruitAndSpecialty = MENU_ITEMS.filter((i) => i.category === 'fruit-specialty');
+  const milkTeas = cms.menuItems.filter((i) => i.category === 'milk-tea');
+  const fruitAndSpecialty = cms.menuItems.filter((i) => i.category === 'fruit-specialty');
   const liveGooglePhotos = (place?.photos ?? []).slice(0, 6);
 
   return (
@@ -99,9 +101,7 @@ export function DrinksPage() {
             ))}
           </div>
 
-          <p className="text-xs text-[var(--text-muted)] pt-2">
-            {SITE_CONFIG.ordering.pricingDisclaimer}
-          </p>
+          <p className="text-xs text-[var(--text-muted)] pt-2">{cms.contact.pricingDisclaimer}</p>
         </div>
       </section>
 
@@ -114,43 +114,49 @@ export function DrinksPage() {
                 Authentic Shop Photos
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">
-                See Real Drinks from Carrot Bakes &amp; Boba
+                See Real Drinks from {cms.settings.brandName}
               </h2>
               <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                Menu thumbnails above use temporary illustrative photography until individual shop photos are uploaded. Explore authentic business and customer photographs directly from Google Maps, Instagram, and Facebook below.
+                Explore authentic business and customer photographs directly from Google Maps, Instagram, and Facebook below.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <a
-                href={place?.googleMapsURI || SITE_CONFIG.location.googleMapsListingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
-              >
-                <GoogleMapsIcon className="w-4 h-4" />
-                <span>Google Maps</span>
-                <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
-              </a>
-              <a
-                href={SITE_CONFIG.social.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
-              >
-                <InstagramIcon className="w-4 h-4" />
-                <span>Instagram</span>
-                <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
-              </a>
-              <a
-                href={SITE_CONFIG.social.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
-              >
-                <FacebookIcon className="w-4 h-4" />
-                <span>Facebook</span>
-                <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
-              </a>
+              {isSafeHttpUrl(place?.googleMapsURI || cms.contact.googleMapsListingUrl) && (
+                <a
+                  href={place?.googleMapsURI || cms.contact.googleMapsListingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
+                >
+                  <GoogleMapsIcon className="w-4 h-4" />
+                  <span>Google Maps</span>
+                  <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
+                </a>
+              )}
+              {isSafeHttpUrl(cms.contact.instagramUrl) && (
+                <a
+                  href={cms.contact.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
+                >
+                  <InstagramIcon className="w-4 h-4" />
+                  <span>Instagram</span>
+                  <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
+                </a>
+              )}
+              {isSafeHttpUrl(cms.contact.facebookUrl) && (
+                <a
+                  href={cms.contact.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
+                >
+                  <FacebookIcon className="w-4 h-4" />
+                  <span>Facebook</span>
+                  <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
+                </a>
+              )}
             </div>
           </div>
 

@@ -1,10 +1,15 @@
 import { Clock } from 'lucide-react';
-import { SITE_CONFIG } from '../data/siteConfig';
 import { usePlaceData } from '../context/PlaceContext';
+import { useContent } from '../context/ContentContext';
 
 export function ShopHoursList() {
   const { place } = usePlaceData();
-  const liveDescriptions = place?.weekdayDescriptions;
+  const { cms } = useContent();
+
+  // Prefer CMS-configured hours so owner edits in Admin Panel reflect immediately;
+  // fall back to live Google Places hours only if CMS hours array is empty.
+  const hasCmsHours = cms.contact.hours.length > 0;
+  const liveDescriptions = !hasCmsHours ? place?.weekdayDescriptions : undefined;
 
   return (
     <div className="space-y-3">
@@ -13,7 +18,7 @@ export function ShopHoursList() {
         <span>
           {liveDescriptions && liveDescriptions.length > 0
             ? 'Opening Hours (via Google Maps)'
-            : 'Typical Hours (Public Directory Reference)'}
+            : 'Opening Hours'}
         </span>
       </div>
 
@@ -27,8 +32,8 @@ export function ShopHoursList() {
         </ul>
       ) : (
         <dl className="space-y-1.5 text-sm">
-          {SITE_CONFIG.publicHoursReference.map((row) => (
-            <div key={row.day} className="flex items-center justify-between gap-4">
+          {cms.contact.hours.map((row, idx) => (
+            <div key={`${row.day}-${idx}`} className="flex items-center justify-between gap-4">
               <dt className="text-[var(--text-secondary)]">{row.day}</dt>
               <dd className="font-medium tabular-nums text-[var(--text-primary)]">{row.hours}</dd>
             </div>
@@ -36,9 +41,11 @@ export function ShopHoursList() {
         </dl>
       )}
 
-      <p className="text-xs leading-relaxed text-[var(--text-muted)] pt-1">
-        {SITE_CONFIG.hoursDisclaimer}
-      </p>
+      {cms.contact.hoursDisclaimer && (
+        <p className="text-xs leading-relaxed text-[var(--text-muted)] pt-1">
+          {cms.contact.hoursDisclaimer}
+        </p>
+      )}
     </div>
   );
 }

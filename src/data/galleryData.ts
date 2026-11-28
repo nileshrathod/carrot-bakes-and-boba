@@ -5,17 +5,19 @@ export type GalleryCategory =
   | 'Tiramisu & Cakes'
   | 'Pastries & Bakery'
   | 'Shop Atmosphere'
-  | 'Google Maps Photos';
+  | 'Google Maps Photos'
+  | (string & {});
 
 export interface GalleryItem {
   id: string;
   url: string;
   thumbnailUrl: string;
   alt: string;
+  title?: string;
   caption: string;
   category: GalleryCategory;
   aspect: 'landscape' | 'portrait' | 'square';
-  source: 'editorial-placeholder' | 'google-places-live';
+  source: 'editorial-placeholder' | 'google-places-live' | 'admin-upload';
   licenseStatus: string;
   authorAttribution?: string;
   authorUri?: string;

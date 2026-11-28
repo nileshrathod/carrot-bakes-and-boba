@@ -2,16 +2,17 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Info, SearchX } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { MENU_CATEGORIES, MENU_ITEMS, type MenuCategoryId } from '../data/menuData';
-import { SITE_CONFIG } from '../data/siteConfig';
+import { MENU_CATEGORIES, type MenuCategoryId } from '../data/menuData';
+import { useContent } from '../context/ContentContext';
 import { MenuCategoryFilter, type CategoryOption } from '../components/MenuCategoryFilter';
 import { ProductCard } from '../components/ProductCard';
 
 export function MenuPage() {
+  const { cms } = useContent();
+
   usePageMeta({
-    title: 'Full Menu — Carrot Bakes & Boba | Regina, SK',
-    description:
-      'Browse the Carrot Bakes & Boba menu: signature milk teas, brown sugar boba, fruit jasmine teas, matcha, Vietnamese coffee, 200g tiramisu cups, egg tarts, and savory buns.',
+    title: `Full Menu — ${cms.settings.brandName} | Regina, SK`,
+    description: `Browse the ${cms.settings.brandName} menu: signature milk teas, brown sugar boba, fruit jasmine teas, matcha, Vietnamese coffee, 200g tiramisu cups, egg tarts, and savory buns.`,
   });
 
   const [selectedCategory, setSelectedCategory] = useState<'all' | MenuCategoryId>('all');
@@ -19,22 +20,22 @@ export function MenuPage() {
 
   const categoryOptions: CategoryOption[] = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const item of MENU_ITEMS) {
+    for (const item of cms.menuItems) {
       counts[item.category] = (counts[item.category] || 0) + 1;
     }
     return [
-      { id: 'all', label: 'All Items', count: MENU_ITEMS.length },
+      { id: 'all', label: 'All Items', count: cms.menuItems.length },
       ...MENU_CATEGORIES.map((c) => ({
         id: c.id,
         label: c.label,
         count: counts[c.id] || 0,
       })),
     ];
-  }, []);
+  }, [cms.menuItems]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return MENU_ITEMS.filter((item) => {
+    return cms.menuItems.filter((item) => {
       const matchesCat = selectedCategory === 'all' || item.category === selectedCategory;
       const matchesQuery =
         !q ||
@@ -42,7 +43,7 @@ export function MenuPage() {
         item.description.toLowerCase().includes(q);
       return matchesCat && matchesQuery;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [cms.menuItems, selectedCategory, searchQuery]);
 
   const activeCategoryMeta = MENU_CATEGORIES.find((c) => c.id === selectedCategory);
 
@@ -52,7 +53,7 @@ export function MenuPage() {
       <section className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-4">
           <p className="text-xs font-medium tracking-wide text-[var(--accent)]">
-            {SITE_CONFIG.brandName} · Regina Menu
+            {cms.settings.brandName} · Regina Menu
           </p>
           <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)] text-balance">
             Full Bakery &amp; Beverage Menu
@@ -87,9 +88,7 @@ export function MenuPage() {
           {/* Pricing & Imagery Transparency Notice */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 sm:px-5 py-3.5 flex items-start gap-3 text-xs sm:text-sm text-[var(--text-secondary)]">
             <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="leading-relaxed">
-              {SITE_CONFIG.ordering.pricingDisclaimer} Product photographs shown below are illustrative demonstration images ready to be replaced with approved shop photography.
-            </p>
+            <p className="leading-relaxed">{cms.contact.pricingDisclaimer}</p>
           </div>
 
           {activeCategoryMeta && (

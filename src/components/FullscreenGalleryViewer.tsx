@@ -181,6 +181,8 @@ export function FullscreenGalleryViewer({
                   </>
                 )}
               </span>
+            ) : current.source === 'admin-upload' ? (
+              <span>Shop gallery photograph</span>
             ) : (
               <span>Illustrative demonstration photography</span>
             )}

@@ -72,7 +72,9 @@ export function GalleryGrid({ items, compact = false }: GalleryGridProps) {
                       ? item.authorAttribution
                         ? `Google Maps · ${item.authorAttribution}`
                         : 'Google Maps listing'
-                      : 'Illustrative photo'}
+                      : item.source === 'admin-upload'
+                        ? 'Shop photo'
+                        : 'Illustrative photo'}
                   </p>
                   <p className="mt-0.5 text-xs sm:text-sm font-medium text-white line-clamp-2">
                     {item.caption}

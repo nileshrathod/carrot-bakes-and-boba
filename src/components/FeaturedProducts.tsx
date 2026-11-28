@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { MENU_ITEMS } from '../data/menuData';
+import { useContent } from '../context/ContentContext';
 import { ProductCard } from './ProductCard';
 
 export function FeaturedProducts() {
-  const featured = MENU_ITEMS.filter((item) => item.featured).slice(0, 6);
+  const { cms } = useContent();
+  const featured = cms.menuItems.filter((item) => item.featured).slice(0, 6);
 
   return (
     <section className="py-16 sm:py-20 bg-[var(--bg-canvas)]">
@@ -12,13 +13,13 @@ export function FeaturedProducts() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-medium tracking-wide text-[var(--accent)]">
-              House Favorites &amp; Signatures
+              {cms.homepage.featuredKicker}
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)] text-balance">
-              Crafted Drinks &amp; Bakery Classics
+              {cms.homepage.featuredHeadline}
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-              Highlights from the Regina menu — from Carrot&apos;s Original Milk Tea and 200g tiramisu cups to flaky garlic butter croissants.
+              {cms.homepage.featuredDescription}
             </p>
           </div>
 

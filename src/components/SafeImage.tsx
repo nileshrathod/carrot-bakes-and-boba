@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Coffee } from 'lucide-react';
+import { useMediaUrl } from '../context/ContentContext';
+import { isIdbUri } from '../services/mediaDb';
 
 interface SafeImageProps {
   src: string;
@@ -12,7 +14,8 @@ interface SafeImageProps {
 
 /**
  * Resilient image component enforcing Zero-Broken-Image Policy:
- * includes referrerPolicy="no-referrer" and renders a warm domain-native fallback surface if an asset fails.
+ * transparently resolves IndexedDB `idb://` demo uploads, includes referrerPolicy="no-referrer",
+ * and renders a warm domain-native fallback surface if an asset fails.
  */
 export function SafeImage({
   src,
@@ -22,9 +25,25 @@ export function SafeImage({
   loading = 'lazy',
   fallbackLabel,
 }: SafeImageProps) {
+  const resolvedSrc = useMediaUrl(src);
   const [failed, setFailed] = useState(false);
 
-  if (failed || !src) {
+  useEffect(() => {
+    setFailed(false);
+  }, [src, resolvedSrc]);
+
+  // While an IndexedDB blob URL is resolving, render subtle placeholder surface instead of error state
+  if (isIdbUri(src) && !resolvedSrc) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className={`flex items-center justify-center bg-[var(--bg-elevated)] ${className}`}
+      />
+    );
+  }
+
+  if (failed || !resolvedSrc) {
     return (
       <div
         role="img"
@@ -41,7 +60,7 @@ export function SafeImage({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       loading={loading}
       referrerPolicy="no-referrer"

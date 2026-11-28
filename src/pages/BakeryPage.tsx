@@ -1,8 +1,9 @@
 import { ExternalLink, Info } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { MENU_ITEMS } from '../data/menuData';
-import { ASSET_MANIFEST, SITE_CONFIG } from '../data/siteConfig';
+import { ASSET_MANIFEST } from '../data/siteConfig';
 import { usePlaceData } from '../context/PlaceContext';
+import { useContent } from '../context/ContentContext';
+import { isSafeHttpUrl } from '../services/cmsStorage';
 import { ProductCard } from '../components/ProductCard';
 import { CustomCakeInquiryForm } from '../components/CustomCakeInquiryForm';
 import { SafeImage } from '../components/SafeImage';
@@ -10,15 +11,16 @@ import { GalleryGrid } from '../components/GalleryGrid';
 import { FacebookIcon, GoogleMapsIcon, InstagramIcon } from '../components/BrandIcons';
 
 export function BakeryPage() {
+  const { place } = usePlaceData();
+  const { cms } = useContent();
+
   usePageMeta({
-    title: 'Cakes & Baked Goods — Carrot Bakes & Boba | Regina, SK',
-    description:
-      'Explore Carrot Bakes & Boba baked goods: Mascarpone, Matcha, and Blueberry 200g tiramisu cups, garlic butter croissants, egg tarts, carrot cake, and savory buns.',
+    title: `Cakes & Baked Goods — ${cms.settings.brandName} | Regina, SK`,
+    description: `Explore ${cms.settings.brandName} baked goods: Mascarpone, Matcha, and Blueberry 200g tiramisu cups, garlic butter croissants, egg tarts, carrot cake, and savory buns.`,
   });
 
-  const { place } = usePlaceData();
-  const tiramisuAndCakes = MENU_ITEMS.filter((i) => i.category === 'tiramisu-cakes');
-  const pastriesAndBuns = MENU_ITEMS.filter((i) => i.category === 'pastries-buns');
+  const tiramisuAndCakes = cms.menuItems.filter((i) => i.category === 'tiramisu-cakes');
+  const pastriesAndBuns = cms.menuItems.filter((i) => i.category === 'pastries-buns');
   const liveGooglePhotos = (place?.photos ?? []).slice(0, 6);
 
   return (
@@ -38,7 +40,7 @@ export function BakeryPage() {
                 From layered 200g mascarpone, matcha, and blueberry tiramisu cups to flaky garlic butter croissants, caramelized egg tarts, and savory buns.
               </p>
               <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Daily pastry selection may vary by bake schedule. Please ask our team in-store or call {SITE_CONFIG.contact.phoneDisplay} for allergen details and current counter availability.
+                Daily pastry selection may vary by bake schedule. Please ask our team in-store or call {cms.contact.phoneDisplay} for allergen details and current counter availability.
               </p>
             </div>
 
@@ -108,43 +110,49 @@ export function BakeryPage() {
                 Authentic Shop Photos
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">
-                See Fresh Bakes from Carrot Bakes &amp; Boba
+                See Fresh Bakes from {cms.settings.brandName}
               </h2>
               <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                Bakery thumbnails above use temporary illustrative photography until individual shop photos are uploaded. Browse authentic business and customer photographs directly on Google Maps, Instagram, and Facebook below.
+                Browse authentic business and customer photographs directly on Google Maps, Instagram, and Facebook below.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <a
-                href={place?.googleMapsURI || SITE_CONFIG.location.googleMapsListingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
-              >
-                <GoogleMapsIcon className="w-4 h-4" />
-                <span>Google Maps</span>
-                <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
-              </a>
-              <a
-                href={SITE_CONFIG.social.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
-              >
-                <InstagramIcon className="w-4 h-4" />
-                <span>Instagram</span>
-                <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
-              </a>
-              <a
-                href={SITE_CONFIG.social.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
-              >
-                <FacebookIcon className="w-4 h-4" />
-                <span>Facebook</span>
-                <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
-              </a>
+              {isSafeHttpUrl(place?.googleMapsURI || cms.contact.googleMapsListingUrl) && (
+                <a
+                  href={place?.googleMapsURI || cms.contact.googleMapsListingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
+                >
+                  <GoogleMapsIcon className="w-4 h-4" />
+                  <span>Google Maps</span>
+                  <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
+                </a>
+              )}
+              {isSafeHttpUrl(cms.contact.instagramUrl) && (
+                <a
+                  href={cms.contact.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
+                >
+                  <InstagramIcon className="w-4 h-4" />
+                  <span>Instagram</span>
+                  <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
+                </a>
+              )}
+              {isSafeHttpUrl(cms.contact.facebookUrl) && (
+                <a
+                  href={cms.contact.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
+                >
+                  <FacebookIcon className="w-4 h-4" />
+                  <span>Facebook</span>
+                  <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" aria-hidden="true" />
+                </a>
+              )}
             </div>
           </div>
 
@@ -163,7 +171,7 @@ export function BakeryPage() {
               Custom Cake Inquiry Preview
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-              Local Regina patrons have noted ordering custom celebration cakes such as vanilla chiffon cakes through {SITE_CONFIG.brandName}. Use this demonstration form to preview how advance cake inquiries can be captured online.
+              Local Regina patrons have noted ordering custom celebration cakes such as vanilla chiffon cakes through {cms.settings.brandName}. Use this demonstration form to preview how advance cake inquiries can be captured online.
             </p>
           </div>
 

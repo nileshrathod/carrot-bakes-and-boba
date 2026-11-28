@@ -37,12 +37,15 @@
       rel="stylesheet"
     />
 
-    <!-- Always default to light mode on first visit; restore dark only if explicitly saved -->
+    <!-- Apply saved theme preference or follow device prefers-color-scheme before first paint (prevents FOWT) -->
     <script>
       (function () {
         try {
           var stored = localStorage.getItem('cbb-theme');
-          if (stored === 'dark') {
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var shouldBeDark = stored === 'dark' || (stored !== 'light' && prefersDark);
+          if (shouldBeDark) {
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.classList.remove('dark');

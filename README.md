@@ -25,7 +25,8 @@ The site introduces Carrot Bakes & Boba, showcases its drinks and bakery items w
 
 - **Framework:** React 19 + TypeScript
 - **Build Tool:** Vite 8 (production static output in `dist/`, configured with base path `/carrot-bakes-and-boba/`)
-- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) with light mode default and persistent dark mode toggle
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) with automatic OS Light/Dark theme detection (`prefers-color-scheme`) and persistent manual theme toggle
+- **Demo Admin Panel (`/admin`):** Client-side Content Management System stored locally in `localStorage` (configuration/text) and `IndexedDB` (uploaded images and short demo videos), with bulk multi-image upload, drag-and-drop gallery ordering, social/video embeds, backup JSON export/import, and reset to defaults. Changes are local to the active browser for client demonstrations and do not sync across devices.
 - **Routing:** React Router v7 (`BrowserRouter` with `basename={import.meta.env.BASE_URL}` plus `public/404.html` SPA redirect for deep links and browser refreshes on GitHub Pages)
 - **Icons:** `lucide-react` and custom brand icons (`GoogleMapsIcon`, `InstagramIcon`, `FacebookIcon`)
 - **Maps Integration (Optional):** `@vis.gl/react-google-maps` (Maps JavaScript API + Places API New)

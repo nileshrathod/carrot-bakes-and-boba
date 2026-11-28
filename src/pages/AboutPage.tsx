@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { ASSET_MANIFEST, SITE_CONFIG } from '../data/siteConfig';
+import { ASSET_MANIFEST } from '../data/siteConfig';
+import { useContent } from '../context/ContentContext';
 import { SafeImage } from '../components/SafeImage';
 
 export function AboutPage() {
+  const { cms } = useContent();
+
   usePageMeta({
-    title: 'About Us — Carrot Bakes & Boba | Regina, SK',
-    description:
-      'Learn about Carrot Bakes & Boba (Carrot Artisan Bakery & Tea) at 1920 D Francis St in Regina, SK — Asian-inspired pastries, tiramisu cups, bubble tea, matcha, and specialty coffee.',
+    title: `About Us — ${cms.settings.brandName} | Regina, SK`,
+    description: `Learn about ${cms.settings.brandName} (${cms.settings.alternateName}) at ${cms.contact.fullAddress}.`,
   });
 
   return (
@@ -18,33 +20,33 @@ export function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="max-w-3xl space-y-4 mb-10">
             <p className="text-xs font-medium tracking-wide text-[var(--accent)]">
-              About {SITE_CONFIG.brandName}
+              {cms.homepage.aboutKicker}
             </p>
             <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)] text-balance">
-              Bakery Craft &amp; Tea Culture in Regina
+              {cms.homepage.aboutHeadline}
             </h1>
             <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
-              Known across Regina as {SITE_CONFIG.brandName} and {SITE_CONFIG.alternateName}, our café on Francis Street brings together Asian-inspired pastries, layered desserts, bubble tea, and specialty coffee in one inviting space.
+              {cms.homepage.aboutParagraph1}
             </p>
           </div>
 
           <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
             <SafeImage
-              src={ASSET_MANIFEST.cafeInterior.url}
-              alt={ASSET_MANIFEST.cafeInterior.alt}
+              src={cms.homepage.aboutImageSrc}
+              alt={cms.homepage.aboutImageAlt}
               loading="eager"
               className="h-full w-full object-cover"
             />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-5 py-3.5">
-              <p className="text-xs text-white/90">
-                Illustrative café interior — replaceable with approved shop photography
-              </p>
-            </div>
+            {cms.homepage.aboutImageCaption && (
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-5 py-3.5">
+                <p className="text-xs text-white/90">{cms.homepage.aboutImageCaption}</p>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* What Makes the Shop Special (Verified Public Offerings Only) */}
+      {/* What Makes the Shop Special */}
       <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
@@ -58,14 +60,12 @@ export function AboutPage() {
             </div>
 
             <div className="lg:col-span-7 space-y-6 text-base leading-relaxed text-[var(--text-secondary)]">
+              <p>{cms.homepage.aboutParagraph2}</p>
               <p>
-                At {SITE_CONFIG.brandName}, the pastry display and the beverage bar are built to complement each other. Visitors stop in for flaky garlic butter croissants, caramelized egg tarts, soft savory BBQ pork and teriyaki chicken buns, and layered 200g tiramisu cups in classic mascarpone, matcha, and blueberry.
+                At {cms.settings.brandName}, the pastry display and the beverage bar are built to complement each other. Visitors stop in for flaky garlic butter croissants, caramelized egg tarts, soft savory BBQ pork and teriyaki chicken buns, and layered 200g tiramisu cups in classic mascarpone, matcha, and blueberry.
               </p>
               <p>
                 On the beverage side, the menu spans signature milk teas such as Carrot&apos;s Original Milk Tea, Brown Sugar Milk Tea, Roasted Oolong, and Red &amp; Green Thai Milk Tea, alongside bright jasmine fruit teas, sparkling passion fruit lemon drinks, matcha lattes, and Vietnamese specialty coffees including Cà Phê Phin and Bạc Xỉu.
-              </p>
-              <p>
-                Whether you are meeting friends for an afternoon drink, grabbing a box of buns for home, or inquiring about a custom celebration cake, our goal is a warm, comfortable visit every time you walk through the doors on Francis Street.
               </p>
             </div>
           </div>
@@ -140,7 +140,7 @@ export function AboutPage() {
             Come Visit Us in Regina
           </h2>
           <p className="text-base text-[var(--text-secondary)] max-w-xl mx-auto">
-            Find us at {SITE_CONFIG.location.fullAddress}, or explore the full menu before your next visit.
+            Find us at {cms.contact.fullAddress}, or explore the full menu before your next visit.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <Link

@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, Navigation, Phone, Star } from 'lucide-react';
+import { ArrowRight, Mail, MapPin, Navigation, Phone, Star } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { SITE_CONFIG } from '../data/siteConfig';
-import { MENU_CATEGORIES, MENU_ITEMS, formatPrice, type MenuCategoryId } from '../data/menuData';
-import { INITIAL_GALLERY_ITEMS } from '../data/galleryData';
+import { MENU_CATEGORIES, formatPrice, type MenuCategoryId } from '../data/menuData';
+import type { GalleryItem } from '../data/galleryData';
 import { usePlaceData } from '../context/PlaceContext';
+import { useContent } from '../context/ContentContext';
+import { isSafeHttpUrl } from '../services/cmsStorage';
 import { HeroSection } from '../components/HeroSection';
 import { FeaturedProducts } from '../components/FeaturedProducts';
 import { AboutSection } from '../components/AboutSection';
 import { GalleryGrid } from '../components/GalleryGrid';
+import { SocialMediaShowcase } from '../components/SocialMediaShowcase';
 import { LocationMap } from '../components/LocationMap';
 import { ShopHoursList } from '../components/ShopHoursList';
 import { FacebookIcon, InstagramIcon } from '../components/BrandIcons';
@@ -19,24 +21,46 @@ interface HomePageProps {
 }
 
 export function HomePage({ quotaExceeded }: HomePageProps) {
+  const { place } = usePlaceData();
+  const { cms } = useContent();
+
   usePageMeta({
-    title: 'Carrot Bakes & Boba — Bakery & Bubble Tea in Regina, SK',
-    description:
-      'Discover Carrot Bakes & Boba at 1920 D Francis St in Regina, SK. Browse signature milk teas, fruit jasmine teas, matcha, tiramisu cups, egg tarts, and savory buns.',
+    title: `${cms.settings.brandName} — Bakery & Bubble Tea in Regina, SK`,
+    description: cms.settings.tagline,
   });
 
-  const { place } = usePlaceData();
   const [previewCategory, setPreviewCategory] = useState<MenuCategoryId>('milk-tea');
 
   const previewItems = useMemo(
-    () => MENU_ITEMS.filter((item) => item.category === previewCategory).slice(0, 6),
-    [previewCategory]
+    () => cms.menuItems.filter((item) => item.category === previewCategory).slice(0, 6),
+    [cms.menuItems, previewCategory]
   );
 
-  const galleryPreview = useMemo(() => {
-    const combined = [...(place?.photos ?? []).slice(0, 3), ...INITIAL_GALLERY_ITEMS];
+  const galleryPreview: GalleryItem[] = useMemo(() => {
+    const cmsPhotos: GalleryItem[] = cms.galleries.flatMap((gallery) =>
+      gallery.images.map((img) => ({
+        id: img.id,
+        url: img.src,
+        thumbnailUrl: img.src,
+        alt: img.alt || img.title || gallery.name,
+        title: img.title,
+        caption: img.caption || img.title || gallery.name,
+        category: gallery.name,
+        aspect: 'landscape' as const,
+        source: img.source,
+        licenseStatus:
+          img.source === 'admin-upload'
+            ? 'Uploaded shop photography'
+            : 'Illustrative demonstration photography',
+        objectPosition: img.objectPosition,
+      }))
+    );
+    const combined = [...(place?.photos ?? []).slice(0, 3), ...cmsPhotos];
     return combined.slice(0, 6);
-  }, [place?.photos]);
+  }, [place?.photos, cms.galleries]);
+
+  const address = cms.contact.fullAddress || place?.formattedAddress || '';
+  const phone = cms.contact.phoneDisplay || place?.nationalPhoneNumber || '';
 
   return (
     <div>
@@ -52,10 +76,10 @@ export function HomePage({ quotaExceeded }: HomePageProps) {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
             <div className="max-w-2xl space-y-2">
               <p className="text-xs font-medium tracking-wide text-[var(--accent)]">
-                Menu at a Glance
+                {cms.homepage.menuPreviewKicker}
               </p>
               <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)] text-balance">
-                Explore Drinks &amp; Daily Bakes
+                {cms.homepage.menuPreviewHeadline}
               </h2>
             </div>
 
@@ -132,7 +156,7 @@ export function HomePage({ quotaExceeded }: HomePageProps) {
 
           <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <p className="text-xs text-[var(--text-muted)] max-w-xl">
-              {SITE_CONFIG.ordering.pricingDisclaimer}
+              {cms.contact.pricingDisclaimer}
             </p>
             <Link
               to="/menu"
@@ -177,20 +201,29 @@ export function HomePage({ quotaExceeded }: HomePageProps) {
         </div>
       </section>
 
+      {/* 5b. Social Media & Videos Showcase */}
+      <SocialMediaShowcase
+        placement="homepage"
+        kicker="Social Media & Videos"
+        headline={`Follow ${cms.settings.brandName}`}
+        description="Watch shop highlights, seasonal drinks, and updates from our official channels."
+        surface="surface"
+      />
+
       {/* 6. Visit Our Shop + Interactive Google Maps */}
-      <section className="py-16 sm:py-20 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <section className="py-16 sm:py-20 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-5 space-y-6">
               <div className="space-y-2">
                 <p className="text-xs font-medium tracking-wide text-[var(--accent)]">
-                  Visit Us in Regina
+                  {cms.homepage.visitKicker}
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)] text-balance">
-                  Stop by Francis Street
+                  {cms.homepage.visitHeadline}
                 </h2>
                 <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-                  Drop in for a fresh drink, pick up pastries to share, or follow our official social channels for daily bakes.
+                  {cms.homepage.visitDescription}
                 </p>
               </div>
 
@@ -210,23 +243,30 @@ export function HomePage({ quotaExceeded }: HomePageProps) {
 
               <div className="space-y-3 pt-1 text-sm">
                 <a
-                  href={SITE_CONFIG.location.googleMapsDirectionsUrl}
+                  href={cms.contact.googleMapsDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start gap-2.5 text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
                 >
                   <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                  <span>{place?.formattedAddress || SITE_CONFIG.location.fullAddress}</span>
+                  <span>{address}</span>
                 </a>
                 <a
-                  href={SITE_CONFIG.contact.phoneHref}
+                  href={cms.contact.phoneHref}
                   className="flex items-center gap-2.5 text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
                 >
                   <Phone className="w-4 h-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                  <span className="tabular-nums">
-                    {place?.nationalPhoneNumber || SITE_CONFIG.contact.phoneDisplay}
-                  </span>
+                  <span className="tabular-nums">{phone}</span>
                 </a>
+                {cms.contact.email && (
+                  <a
+                    href={`mailto:${cms.contact.email}`}
+                    className="flex items-center gap-2.5 text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    <Mail className="w-4 h-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                    <span>{cms.contact.email}</span>
+                  </a>
+                )}
               </div>
 
               <div className="pt-2 border-t border-[var(--border-subtle)]">
@@ -235,7 +275,7 @@ export function HomePage({ quotaExceeded }: HomePageProps) {
 
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 <a
-                  href={SITE_CONFIG.location.googleMapsDirectionsUrl}
+                  href={cms.contact.googleMapsDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)] transition-colors px-5 py-2.5 text-sm font-semibold min-h-[44px] whitespace-nowrap"
@@ -243,26 +283,30 @@ export function HomePage({ quotaExceeded }: HomePageProps) {
                   <Navigation className="w-4 h-4" aria-hidden="true" />
                   <span>Get Directions</span>
                 </a>
-                <a
-                  href={SITE_CONFIG.social.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Follow Carrot Bakes & Boba on Instagram"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent)] hover:text-[#E1306C] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors min-h-[44px] whitespace-nowrap"
-                >
-                  <InstagramIcon className="w-4 h-4 shrink-0" />
-                  <span>Instagram</span>
-                </a>
-                <a
-                  href={SITE_CONFIG.social.facebook}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Follow Carrot Bakes & Boba on Facebook"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent)] hover:text-[#1877F2] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors min-h-[44px] whitespace-nowrap"
-                >
-                  <FacebookIcon className="w-4 h-4 shrink-0" />
-                  <span>Facebook</span>
-                </a>
+                {isSafeHttpUrl(cms.contact.instagramUrl) && (
+                  <a
+                    href={cms.contact.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Follow ${cms.settings.brandName} on Instagram`}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[#E1306C] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors min-h-[44px] whitespace-nowrap"
+                  >
+                    <InstagramIcon className="w-4 h-4 shrink-0" />
+                    <span>Instagram</span>
+                  </a>
+                )}
+                {isSafeHttpUrl(cms.contact.facebookUrl) && (
+                  <a
+                    href={cms.contact.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Follow ${cms.settings.brandName} on Facebook`}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[#1877F2] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors min-h-[44px] whitespace-nowrap"
+                  >
+                    <FacebookIcon className="w-4 h-4 shrink-0" />
+                    <span>Facebook</span>
+                  </a>
+                )}
               </div>
             </div>
 

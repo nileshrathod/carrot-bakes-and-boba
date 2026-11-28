@@ -1,7 +1,8 @@
-import { MapPin, Navigation, Phone } from 'lucide-react';
+import { Mail, MapPin, Navigation, Phone } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { SITE_CONFIG } from '../data/siteConfig';
 import { usePlaceData } from '../context/PlaceContext';
+import { useContent } from '../context/ContentContext';
+import { isSafeHttpUrl } from '../services/cmsStorage';
 import { LocationMap } from '../components/LocationMap';
 import { ShopHoursList } from '../components/ShopHoursList';
 import { FacebookIcon, GoogleMapsIcon, InstagramIcon } from '../components/BrandIcons';
@@ -11,15 +12,16 @@ interface VisitPageProps {
 }
 
 export function VisitPage({ quotaExceeded }: VisitPageProps) {
+  const { place } = usePlaceData();
+  const { cms } = useContent();
+
   usePageMeta({
-    title: 'Visit Us — Carrot Bakes & Boba | 1920 D Francis St, Regina, SK',
-    description:
-      'Find Carrot Bakes & Boba at 1920 D Francis St, Regina, SK S4N 6B3. View our interactive Google Map, get directions, opening hours, phone number, and social links.',
+    title: `Visit Us — ${cms.settings.brandName} | ${cms.contact.street}, ${cms.contact.city}`,
+    description: `Find ${cms.settings.brandName} at ${cms.contact.fullAddress}. View our interactive Google Map, get directions, opening hours, phone number, and social links.`,
   });
 
-  const { place } = usePlaceData();
-  const address = place?.formattedAddress || SITE_CONFIG.location.fullAddress;
-  const phone = place?.nationalPhoneNumber || SITE_CONFIG.contact.phoneDisplay;
+  const address = cms.contact.fullAddress || place?.formattedAddress || '';
+  const phone = cms.contact.phoneDisplay || place?.nationalPhoneNumber || '';
 
   return (
     <div className="bg-[var(--bg-canvas)] min-h-[75vh]">
@@ -30,10 +32,10 @@ export function VisitPage({ quotaExceeded }: VisitPageProps) {
             Location &amp; Hours
           </p>
           <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)] text-balance">
-            Visit {SITE_CONFIG.brandName}
+            Visit {cms.settings.brandName}
           </h1>
           <p className="text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-            Stop by our bakery and bubble tea shop on Francis Street in Regina, Saskatchewan.
+            {cms.homepage.visitDescription}
           </p>
         </div>
       </section>
@@ -46,11 +48,11 @@ export function VisitPage({ quotaExceeded }: VisitPageProps) {
             <div className="lg:col-span-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-7 space-y-6">
               <div className="space-y-3.5">
                 <h2 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
-                  {SITE_CONFIG.brandName}
+                  {cms.settings.brandName}
                 </h2>
 
                 <a
-                  href={SITE_CONFIG.location.googleMapsDirectionsUrl}
+                  href={cms.contact.googleMapsDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start gap-2.5 text-sm sm:text-base text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
@@ -60,12 +62,22 @@ export function VisitPage({ quotaExceeded }: VisitPageProps) {
                 </a>
 
                 <a
-                  href={SITE_CONFIG.contact.phoneHref}
+                  href={cms.contact.phoneHref}
                   className="flex items-center gap-2.5 text-sm sm:text-base text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
                 >
                   <Phone className="w-4 h-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                   <span className="tabular-nums">{phone}</span>
                 </a>
+
+                {cms.contact.email && (
+                  <a
+                    href={`mailto:${cms.contact.email}`}
+                    className="flex items-center gap-2.5 text-sm sm:text-base text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    <Mail className="w-4 h-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                    <span className="break-all">{cms.contact.email}</span>
+                  </a>
+                )}
               </div>
 
               <div className="pt-5 border-t border-[var(--border-subtle)]">
@@ -75,7 +87,7 @@ export function VisitPage({ quotaExceeded }: VisitPageProps) {
               {/* Primary Directions Action */}
               <div className="pt-5 border-t border-[var(--border-subtle)] space-y-4">
                 <a
-                  href={SITE_CONFIG.location.googleMapsDirectionsUrl}
+                  href={cms.contact.googleMapsDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)] transition-colors px-5 py-3 text-sm font-semibold min-h-[46px]"
@@ -90,38 +102,44 @@ export function VisitPage({ quotaExceeded }: VisitPageProps) {
                     Follow for daily bakes &amp; seasonal updates
                   </p>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <a
-                      href={SITE_CONFIG.social.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Follow Carrot Bakes & Boba on Instagram"
-                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent)] hover:text-[#E1306C] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors min-h-[42px]"
-                    >
-                      <InstagramIcon className="w-4 h-4 shrink-0" />
-                      <span>Instagram</span>
-                    </a>
+                    {isSafeHttpUrl(cms.contact.instagramUrl) && (
+                      <a
+                        href={cms.contact.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Follow ${cms.settings.brandName} on Instagram`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent)] hover:text-[#E1306C] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors min-h-[42px]"
+                      >
+                        <InstagramIcon className="w-4 h-4 shrink-0" />
+                        <span>Instagram</span>
+                      </a>
+                    )}
 
-                    <a
-                      href={SITE_CONFIG.social.facebook}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Follow Carrot Bakes & Boba on Facebook"
-                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent)] hover:text-[#1877F2] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors min-h-[42px]"
-                    >
-                      <FacebookIcon className="w-4 h-4 shrink-0" />
-                      <span>Facebook</span>
-                    </a>
+                    {isSafeHttpUrl(cms.contact.facebookUrl) && (
+                      <a
+                        href={cms.contact.facebookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Follow ${cms.settings.brandName} on Facebook`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent)] hover:text-[#1877F2] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors min-h-[42px]"
+                      >
+                        <FacebookIcon className="w-4 h-4 shrink-0" />
+                        <span>Facebook</span>
+                      </a>
+                    )}
 
-                    <a
-                      href={SITE_CONFIG.location.googleMapsListingUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="View Carrot Bakes & Boba on Google Maps"
-                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent)] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors min-h-[42px]"
-                    >
-                      <GoogleMapsIcon className="w-4 h-4 shrink-0" />
-                      <span>Google Maps</span>
-                    </a>
+                    {isSafeHttpUrl(cms.contact.googleMapsListingUrl) && (
+                      <a
+                        href={cms.contact.googleMapsListingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${cms.settings.brandName} on Google Maps`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent)] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors min-h-[42px]"
+                      >
+                        <GoogleMapsIcon className="w-4 h-4 shrink-0" />
+                        <span>Google Maps</span>
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
@@ -132,7 +150,7 @@ export function VisitPage({ quotaExceeded }: VisitPageProps) {
               <LocationMap
                 quotaExceeded={quotaExceeded}
                 heightClassName="h-[420px] sm:h-[520px]"
-                caption={`${SITE_CONFIG.brandName} — ${SITE_CONFIG.location.street}, ${SITE_CONFIG.location.city}`}
+                caption={`${cms.settings.brandName} — ${cms.contact.street}, ${cms.contact.city}`}
               />
             </div>
           </div>
