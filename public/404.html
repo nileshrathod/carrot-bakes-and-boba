@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carrot Bakes &amp; Boba</title>
+    <script>
+      // Single-Page Application fallback for GitHub Pages (/carrot-bakes-and-boba/).
+      // Redirects direct visits or browser refreshes on client-side routes back to index.html
+      // so React Router renders the matching page (or in-app NotFoundPage) without a GitHub 404.
+      (function () {
+        var repoBase = '/carrot-bakes-and-boba';
+        var l = window.location;
+        var path = l.pathname || '/';
+        var relative = '/';
+
+        if (path === repoBase || path === repoBase + '/') {
+          relative = '/';
+        } else if (path.indexOf(repoBase + '/') === 0) {
+          relative = path.slice(repoBase.length);
+        }
+
+        // Only allow safe same-origin relative paths (prevent open redirects)
+        if (relative.charAt(0) !== '/' || relative.indexOf('//') === 0) {
+          relative = '/';
+        }
+
+        var target = relative + (l.search || '') + (l.hash || '');
+        var stored = false;
+        try {
+          sessionStorage.setItem('cbb-spa-redirect', target);
+          stored = true;
+        } catch (e) {}
+
+        var baseUrl = l.protocol + '//' + l.host + repoBase + '/';
+        if (stored) {
+          l.replace(baseUrl);
+        } else {
+          l.replace(baseUrl + '?p=' + encodeURIComponent(target));
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

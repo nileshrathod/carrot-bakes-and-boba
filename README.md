@@ -1,8 +1,15 @@
-# Carrot Bakes & Boba — Business Showcase Website
+# Carrot Bakes & Boba — Official Website
 
 Informational business website for **Carrot Bakes & Boba** (*Carrot Artisan Bakery & Tea*) in Regina, Saskatchewan (`1920 D Francis St, Regina, SK S4N 6B3`).
 
-The site introduces the shop, showcases its drinks and bakery products with descriptions and reference menu prices, displays a consistent 4:3 photo gallery, and helps visitors find directions, hours, phone contact, and official social media pages. It intentionally contains **no e-commerce, shopping cart, or payment functionality**.
+- **GitHub Repository:** https://github.com/nileshrathod/carrot-bakes-and-boba
+- **Production Branch:** `main`
+- **Hosting Platform:** GitHub Pages (via GitHub Actions)
+- **Production Website URL:** https://nileshrathod.github.io/carrot-bakes-and-boba/
+
+The site introduces Carrot Bakes & Boba, showcases its drinks and bakery items with descriptions and reference prices, provides a uniform 4:3 photo gallery, and connects visitors to Google Maps directions, hours, phone contact, Instagram, and Facebook. It intentionally contains **no e-commerce, shopping cart, or payment processing**.
+
+---
 
 ## Official Business References
 
@@ -17,136 +24,112 @@ The site introduces the shop, showcases its drinks and bakery products with desc
 ## Technology Stack
 
 - **Framework:** React 19 + TypeScript
-- **Build Tool:** Vite 8 (static SPA output to `dist/`)
+- **Build Tool:** Vite 8 (production static output in `dist/`, configured with base path `/carrot-bakes-and-boba/`)
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) with light mode default and persistent dark mode toggle
-- **Routing:** React Router v7 (`BrowserRouter` with automatic `import.meta.env.BASE_URL` basename support)
-- **Icons:** `lucide-react` plus custom brand icons (`GoogleMapsIcon`, `InstagramIcon`, `FacebookIcon`)
+- **Routing:** React Router v7 (`BrowserRouter` with `basename={import.meta.env.BASE_URL}` plus `public/404.html` SPA redirect for deep links and browser refreshes on GitHub Pages)
+- **Icons:** `lucide-react` and custom brand icons (`GoogleMapsIcon`, `InstagramIcon`, `FacebookIcon`)
 - **Maps Integration (Optional):** `@vis.gl/react-google-maps` (Maps JavaScript API + Places API New)
 
-This project is a **100% static frontend application** — it does not require a Node.js server or backend database in production.
-
 ---
 
-## Prerequisites
+## Prerequisites & Local Development
 
-- **Node.js:** `>= 20.19.0` (Node.js `22` LTS recommended; pinned in `.node-version`)
-- **Package Manager:** `npm` (ships with Node.js; lockfile tracked in `package-lock.json`)
+- **Node.js:** `>= 20.19.0` (Node.js `22` pinned in `.node-version`)
+- **Package Manager:** `npm` (reproducible installs via `package-lock.json`)
 
----
+```bash
+# 1. Install dependencies from package-lock.json
+npm ci
 
-## Local Development
+# 2. Start local dev server (serves at http://localhost:3000/)
+npm run dev
 
-1. **Install dependencies reproducibly:**
-   ```bash
-   npm ci
-   ```
-   *(Or `npm install` if modifying dependencies.)*
+# 3. Type-check and build production bundle for /carrot-bakes-and-boba/
+npm run check
 
-2. **Optional environment configuration:**
-   Copy `.env.example` to `.env.local` if you want to enable the embedded Google Map locally:
-   ```bash
-   cp .env.example .env.local
-   ```
-   Set `VITE_GOOGLE_MAPS_API_KEY` inside `.env.local`. Never commit `.env` or `.env.local`.
+# 4. Preview the built production bundle locally at http://localhost:4173/carrot-bakes-and-boba/
+npm run preview
+```
 
-3. **Start the local development server:**
-   ```bash
-   npm run dev
-   ```
-   The site runs at `http://localhost:3000`.
-
----
-
-## Available Scripts
-
-All scripts are defined in `package.json`:
+### Available Scripts (`package.json`)
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start Vite development server on port `3000` |
+| `npm run dev` | Start Vite dev server on port `3000` (base path `/`) |
 | `npm run lint` | Run TypeScript type checking (`tsc --noEmit`) |
-| `npm run build` | Build production static bundle into `dist/` (source maps disabled) |
-| `npm run preview` | Serve the built `dist/` folder locally to verify production output |
-| `npm run check` | Run type checking followed by a production build (`npm run lint && npm run build`) |
-| `npm run clean` | Remove the `dist/` build output directory |
-
-No external aggregation scripts or code-generation scripts are required to build this project.
+| `npm run build` | Build production static site into `dist/` (base path `/carrot-bakes-and-boba/`, source maps disabled) |
+| `npm run preview` | Preview the built `dist/` bundle locally under `/carrot-bakes-and-boba/` |
+| `npm run check` | Run `npm run lint` followed by `npm run build` |
+| `npm run clean` | Remove `dist/` |
 
 ---
 
-## Environment Variables
+## GitHub Actions Workflows
 
-| Variable | Required? | Purpose |
-| --- | --- | --- |
-| `VITE_GOOGLE_MAPS_API_KEY` | Optional | Public client-side Google Maps Platform API key enabling the embedded map and live Google Maps listing hours/photos. If omitted, the site gracefully displays verified shop address, reference hours, and direct Google Maps links. |
-| `VITE_BASE_PATH` | Optional | Public base path for assets and routes. Defaults to `/` (standard for root-domain hosting such as Cloudflare Pages). Set e.g. `/subpath/` only if deploying under a subdirectory. |
+This repository keeps validation and deployment clearly separated so CI checks are never mistaken for live deployments:
 
-### Securing `VITE_GOOGLE_MAPS_API_KEY`
-Because Vite `VITE_*` variables are embedded in the client-side browser bundle, restrict your Google Maps API key in Google Cloud Console:
-1. Set **Application restrictions** to **Websites (HTTP referrers)** and allow only your deployment domain(s) (e.g. `https://<your-project>.pages.dev/*` and your custom domain).
-2. Set **API restrictions** to only **Maps JavaScript API** and **Places API (New)**.
+| Workflow | File | Triggers | Purpose |
+| --- | --- | --- | --- |
+| **Deploy to GitHub Pages** | `.github/workflows/deploy.yml` | Push to `main`, or manual **Run workflow** | Installs dependencies (`npm ci`), runs `npm run lint` (`tsc --noEmit`), builds `dist/` with `VITE_BASE_PATH=/carrot-bakes-and-boba/`, verifies `dist/index.html` and `dist/404.html`, uploads `dist/` as a Pages artifact, and deploys it to GitHub Pages. |
+| **CI Build & Typecheck** | `.github/workflows/ci.yml` | Pull requests targeting `main`, or manual **Run workflow** | Runs `npm ci`, `npm run lint`, and `npm run build` without deploying. |
 
----
-
-## Uploading to a Private GitHub Repository
-
-Keep your source repository **Private** on GitHub:
-
-1. Create a new **Private** repository on GitHub (do not initialize it with a README or `.gitignore` since this project already includes them).
-2. From the project root on your computer, initialize Git and push:
-   ```bash
-   git init
-   git branch -M main
-   git add .
-   git commit -m "Initial Carrot Bakes & Boba website"
-   git remote add origin <YOUR_PRIVATE_GITHUB_REPO_URL>
-   git push -u origin main
-   ```
-3. Verify `.env`, `.env.local`, `node_modules/`, `dist/`, and `.aistudio/` are **not** committed (`.gitignore` excludes all of them automatically).
+Both workflows use separate concurrency groups (`pages` vs `ci-*`) so they never conflict, and `deploy.yml` cancels superseded queued runs when multiple syncs happen back-to-back.
 
 ---
 
-## Deploying to Cloudflare Pages
+## One-Time Manual GitHub Repository Setup
 
-Cloudflare Pages supports deploying directly from a **private GitHub repository** — you do **not** need to make your GitHub repository public.
+Before the first automated deployment can publish, confirm these settings in your GitHub repository (`https://github.com/nileshrathod/carrot-bakes-and-boba`):
 
-> **Commercial / Free Plan Note:** Before launching commercially, confirm that Cloudflare Pages' current Free plan terms cover your intended commercial demonstration or production usage.
-
-### Recommended Cloudflare Pages Settings
-
-| Setting | Value |
-| --- | --- |
-| **Framework preset** | `Vite` (or `None` with the values below) |
-| **Production branch** | `main` |
-| **Build command** | `npm run build` |
-| **Build output directory** | `dist` |
-| **Root directory** | `/` (project root) |
-| **Node.js version** | `22` (detected automatically via `.node-version`, or set `NODE_VERSION=22`) |
-
-### Environment Variables in Cloudflare Pages
-In **Workers & Pages → Your Project → Settings → Variables and Secrets**:
-- Optionally add `VITE_GOOGLE_MAPS_API_KEY` for Production (and Preview if desired).
-- Leave `VITE_BASE_PATH` unset (defaults to `/`).
-
-### Single-Page Application (SPA) Routing
-This project uses React Router (`BrowserRouter`) and intentionally does **not** include a `public/404.html` file. Per Cloudflare Pages' built-in SPA behavior, any route that does not match a static file (`/menu`, `/bakery`, `/drinks`, `/gallery`, `/visit`, `/about`, `/contact`, `/faq`, `/privacy`, or browser refreshes on any route) automatically serves `/index.html` with HTTP `200`, allowing React Router to render the matching page or the in-app `NotFoundPage`.
-
-### Continuous Integration & Future Updates
-- **GitHub Actions (`.github/workflows/ci.yml`):** Automatically runs `npm ci`, `npm run lint`, and `npm run build` on every push or pull request to `main` to catch TypeScript or build regressions early. It does **not** deploy to GitHub Pages or expose secrets.
-- **Updating the live site:** Once connected to Cloudflare Pages, simply push commits to your private `main` branch (`git push`). Cloudflare Pages automatically rebuilds and publishes the updated `dist/` bundle.
+1. **Enable GitHub Actions as the Pages source:**
+   - Go to **Settings → Pages**.
+   - Under **Build and deployment → Source**, select **GitHub Actions** (not *Deploy from a branch*).
+2. **Confirm GitHub Actions permissions:**
+   - Go to **Settings → Actions → General → Workflow permissions**.
+   - Ensure Actions are enabled for the repository (the workflow explicitly requests only `contents: read`, `pages: write`, and `id-token: write`).
+3. **Optional — Enable Interactive Google Map on GitHub Pages:**
+   - Go to **Settings → Secrets and variables → Actions → Variables → New repository variable**.
+   - Name: `VITE_GOOGLE_MAPS_API_KEY`
+   - Value: Your public Google Maps Platform API key restricted in Google Cloud Console by **HTTP referrer** (`https://nileshrathod.github.io/carrot-bakes-and-boba/*`) and restricted to **Maps JavaScript API** + **Places API (New)**.
+   - Never commit API keys into Git. If you leave this variable unset, the website displays verified shop address details, hours, and direct Google Maps links cleanly.
 
 ---
 
-## Source Code & Privacy Notes
+## Syncing Future Updates from Google AI Studio
 
-- Keeping the GitHub repository **private** protects your original TypeScript source code, commit history, and project documentation.
-- Production source maps are disabled (`build.sourcemap: false` in `vite.config.ts`) and no private files or `.env` files are copied into `dist/`.
-- **Important reality of web publishing:** Any static website delivered to a visitor's browser must send HTML, CSS, minified JavaScript, and images to render on screen. Keeping the repository private and disabling source maps prevents direct source exposure, but browser-delivered frontend assets can always be inspected in browser developer tools.
+Whenever you edit text, menu items, styling, components, or product photos in Google AI Studio:
+
+1. **Sync / Push from Google AI Studio** to the `main` branch of `nileshrathod/carrot-bakes-and-boba`.
+   - Do not remove `.github/workflows/deploy.yml`, `.node-version`, `package-lock.json`, `public/404.html`, or `vite.config.ts`.
+2. **Check Deployment Status on GitHub:**
+   - Open https://github.com/nileshrathod/carrot-bakes-and-boba/actions.
+   - Click the **Deploy to GitHub Pages** workflow run (not just *CI Build & Typecheck*).
+   - Confirm both jobs — **Build Production Bundle** and **Deploy to GitHub Pages** — finish with green checkmarks.
+3. **Verify the Live Website:**
+   - Visit https://nileshrathod.github.io/carrot-bakes-and-boba/ and hard-refresh (`Ctrl+Shift+R` / `Cmd+Shift+R`).
+   - Test navigating to `/menu`, `/bakery`, `/drinks`, `/gallery`, and `/visit`, and test refreshing the browser directly on a subpage (e.g. `/carrot-bakes-and-boba/drinks`).
+
+To trigger a manual redeploy at any time without pushing a commit, open **Actions → Deploy to GitHub Pages → Run workflow → Branch: `main` → Run workflow**.
 
 ---
 
-## Known Limitations & Content Maintenance
+## Troubleshooting Common Issues
 
-- **Temporary Product Photography:** Local product images under `src/assets/images/` are temporary illustrative photographs. See [`IMAGE_AUDIT.md`](./IMAGE_AUDIT.md) for the complete item-by-item inventory and instructions for swapping in approved Carrot Bakes & Boba shop photos.
-- **Contact & Custom Cake Forms:** Because this is a static frontend without a backend email server, the Contact and Custom Cake Inquiry forms run in interactive client-side preview mode and direct visitors to call `(306) 559-4546` or message `@carrotbakesboba` on Instagram/Facebook.
-- **Google Maps Key:** Without `VITE_GOOGLE_MAPS_API_KEY`, the interactive map and live Google Maps photo strip fall back cleanly to verified address details, reference hours, and external links to the official Google Maps listing.
+- **GitHub Pages still returns 404:**
+  1. Check **Settings → Pages → Build and deployment → Source** is set to **GitHub Actions**.
+  2. Check **Actions → Deploy to GitHub Pages** has completed at least one successful run on `main` (if you pushed before changing the Pages source setting, click **Run workflow** once to trigger deployment).
+  3. Confirm you are visiting the exact subpath URL with trailing slash: `https://nileshrathod.github.io/carrot-bakes-and-boba/`.
+- **Blank page or missing images / CSS on GitHub Pages:**
+  - Verify `vite.config.ts` sets `base` to `/carrot-bakes-and-boba/` for production builds (`command === 'build'`) and that all local images in `src/data/siteConfig.ts` use ES module imports rather than hardcoded `/src/...` strings.
+- **404 when refreshing a subpage like `/drinks` or `/visit`:**
+  - Verify `public/404.html` and the route-restore script in `index.html` are intact and `dist/404.html` is included in the build artifact.
+- **`npm ci` fails in GitHub Actions:**
+  - Ensure `package-lock.json` is synchronized with `package.json` whenever dependencies change (`npm install` locally or in AI Studio, then sync both files together).
+- **Private Repository Note:**
+  - GitHub Pages on a **private** repository requires a paid GitHub plan (GitHub Pro, Team, or Enterprise). On a GitHub Free account, GitHub Pages requires the repository to be public. Also note that any browser-delivered frontend HTML, CSS, minified JS, and images remain inspectable in browser developer tools even when source maps are disabled.
+
+---
+
+## Product Photography Reference
+
+Local product photos under `src/assets/images/` are temporary illustrative photographs. See [`IMAGE_AUDIT.md`](./IMAGE_AUDIT.md) for the complete item-by-item inventory and steps for replacing them with approved Carrot Bakes & Boba photographs.

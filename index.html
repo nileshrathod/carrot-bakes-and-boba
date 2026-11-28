@@ -51,6 +51,39 @@
       })();
     </script>
 
+    <!-- Restore client-side route after GitHub Pages 404.html SPA redirect -->
+    <script>
+      (function () {
+        var repoBase = '/carrot-bakes-and-boba';
+        var redirect = null;
+        try {
+          redirect = sessionStorage.getItem('cbb-spa-redirect');
+          if (redirect) {
+            sessionStorage.removeItem('cbb-spa-redirect');
+          }
+        } catch (e) {}
+
+        if (!redirect && window.location.search) {
+          try {
+            var params = new URLSearchParams(window.location.search);
+            var p = params.get('p');
+            if (p) {
+              redirect = p;
+            }
+          } catch (e) {}
+        }
+
+        if (
+          redirect &&
+          redirect.charAt(0) === '/' &&
+          redirect.indexOf('//') !== 0 &&
+          window.location.pathname.indexOf(repoBase) === 0
+        ) {
+          window.history.replaceState(null, '', repoBase + redirect);
+        }
+      })();
+    </script>
+
     <!-- Local Business Structured Data (verified public facts only) -->
     <script type="application/ld+json">
       {
