@@ -5,23 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Carrot Bakes &amp; Boba</title>
     <script>
-      // Single-Page Application fallback for GitHub Pages (/carrot-bakes-and-boba/).
+      // Single-Page Application fallback for GitHub Pages (supports both root custom domain
+      // such as https://carrotbakes-demo.krusone.com/ and github.io project subpaths).
       // Redirects direct visits or browser refreshes on client-side routes back to index.html
       // so React Router renders the matching page (or in-app NotFoundPage) without a GitHub 404.
       (function () {
-        var repoBase = '/carrot-bakes-and-boba';
+        var repoSubpath = '/carrot-bakes-and-boba';
         var l = window.location;
         var path = l.pathname || '/';
-        var relative = '/';
+        var isGithubSubpath =
+          l.hostname.slice(-10) === '.github.io' &&
+          (path === repoSubpath || path.indexOf(repoSubpath + '/') === 0);
+        var basePrefix = isGithubSubpath ? repoSubpath : '';
+        var relative = path;
 
-        if (path === repoBase || path === repoBase + '/') {
-          relative = '/';
-        } else if (path.indexOf(repoBase + '/') === 0) {
-          relative = path.slice(repoBase.length);
+        if (basePrefix) {
+          if (path === basePrefix || path === basePrefix + '/') {
+            relative = '/';
+          } else if (path.indexOf(basePrefix + '/') === 0) {
+            relative = path.slice(basePrefix.length);
+          } else {
+            relative = '/';
+          }
         }
 
         // Only allow safe same-origin relative paths (prevent open redirects)
-        if (relative.charAt(0) !== '/' || relative.indexOf('//') === 0) {
+        if (!relative || relative.charAt(0) !== '/' || relative.indexOf('//') === 0) {
           relative = '/';
         }
 
@@ -32,7 +41,7 @@
           stored = true;
         } catch (e) {}
 
-        var baseUrl = l.protocol + '//' + l.host + repoBase + '/';
+        var baseUrl = l.protocol + '//' + l.host + basePrefix + '/';
         if (stored) {
           l.replace(baseUrl);
         } else {

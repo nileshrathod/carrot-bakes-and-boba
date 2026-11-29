@@ -184,7 +184,7 @@ export default function App() {
     <ThemeProvider>
       <ContentProvider>
         <MapsWrapper>
-          <BrowserRouter basename={import.meta.env.BASE_URL}>
+          <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/+$/, '') || '/'}>
             <ScrollToTopOnRouteChange />
             <AppShell quotaExceeded={quotaExceeded} />
           </BrowserRouter>

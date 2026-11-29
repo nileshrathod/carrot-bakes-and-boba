@@ -3,12 +3,16 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig } from 'vite';
 
-export default defineConfig(({ command, isPreview }) => {
-  // Production builds and `vite preview` default to the GitHub Pages repository subpath.
-  // Local dev server (`vite dev`) defaults to '/' for seamless localhost and AI Studio preview.
-  const base =
-    process.env.VITE_BASE_PATH ||
-    (command === 'build' || isPreview ? '/carrot-bakes-and-boba/' : '/');
+function normalizeBasePath(raw?: string): string {
+  const cleaned = (raw || '').trim().replace(/^\/+|\/+$/g, '');
+  return cleaned ? `/${cleaned}/` : '/';
+}
+
+export default defineConfig(() => {
+  // Default to '/' for root custom domain hosting (https://carrotbakes-demo.krusone.com/),
+  // localhost dev, and AI Studio preview. Can still be overridden via VITE_BASE_PATH
+  // (e.g., automatically supplied by actions/configure-pages@v5 in GitHub Actions).
+  const base = normalizeBasePath(process.env.VITE_BASE_PATH);
 
   return {
     base,

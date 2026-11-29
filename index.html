@@ -57,8 +57,14 @@
     <!-- Restore client-side route after GitHub Pages 404.html SPA redirect -->
     <script>
       (function () {
-        var repoBase = '/carrot-bakes-and-boba';
+        var repoSubpath = '/carrot-bakes-and-boba';
+        var l = window.location;
+        var isGithubSubpath =
+          l.hostname.slice(-10) === '.github.io' &&
+          (l.pathname === repoSubpath || l.pathname.indexOf(repoSubpath + '/') === 0);
+        var basePrefix = isGithubSubpath ? repoSubpath : '';
         var redirect = null;
+
         try {
           redirect = sessionStorage.getItem('cbb-spa-redirect');
           if (redirect) {
@@ -66,9 +72,9 @@
           }
         } catch (e) {}
 
-        if (!redirect && window.location.search) {
+        if (!redirect && l.search) {
           try {
-            var params = new URLSearchParams(window.location.search);
+            var params = new URLSearchParams(l.search);
             var p = params.get('p');
             if (p) {
               redirect = p;
@@ -79,10 +85,9 @@
         if (
           redirect &&
           redirect.charAt(0) === '/' &&
-          redirect.indexOf('//') !== 0 &&
-          window.location.pathname.indexOf(repoBase) === 0
+          redirect.indexOf('//') !== 0
         ) {
-          window.history.replaceState(null, '', repoBase + redirect);
+          window.history.replaceState(null, '', basePrefix + redirect);
         }
       })();
     </script>

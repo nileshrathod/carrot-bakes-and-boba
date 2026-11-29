@@ -34,5 +34,5 @@ jobs:
 
       - name: Verify production build
         env:
-          VITE_BASE_PATH: /carrot-bakes-and-boba/
+          VITE_BASE_PATH: /
         run: npm run build

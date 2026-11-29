@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nileshrathod.github.io/carrot-bakes-and-boba/sitemap.xml
+Sitemap: https://carrotbakes-demo.krusone.com/sitemap.xml
